@@ -24,7 +24,7 @@ const SEC = {
   wattpad: { titulo: 'Wattpad', icono: '📖', item: 'historia', estados: ['COMPLETA/LEÍDA', 'COMPLETA/NO LEÍDA', 'NO COMPLETA/LEÍDA', 'NO COMPLETA/NO LEÍDA', 'LEYENDO'], sub: ['usuario', 'persona'], campos: [
     { k: 'titulo', l: 'NOMBRE', req: 1 }, { k: 'link', l: 'LINK', link: 1, oculto: 1 }, { k: 'usuario', l: 'USUARIO' },
     { k: 'estado', l: 'ESTADO', ops: ['COMPLETA/LEÍDA', 'COMPLETA/NO LEÍDA', 'NO COMPLETA/LEÍDA', 'NO COMPLETA/NO LEÍDA', 'LEYENDO'] },
-    { k: 'persona', l: 'PERSONA' }, { k: 'plataforma', l: 'PLATAFORMA', sug: ['WATTPAD', 'AO3', 'WEBNOVEL'] }, { k: 'capitulos', l: 'CAPÍTULOS', t: 'number' }, RATING, PORTADA, NOTAS] }
+    { k: 'persona', l: 'PERSONA' }, { k: 'anio', l: 'AÑO', t: 'number' }, { k: 'plataforma', l: 'PLATAFORMA', sug: ['WATTPAD', 'AO3', 'WEBNOVEL'] }, { k: 'capitulos', l: 'CAPÍTULOS', t: 'number' }, RATING, PORTADA, NOTAS] }
 };
 const KEYS = Object.keys(SEC);
 const COLOR_EST = { 'VISTA': '#a3e4d7', 'VIENDO': '#bee3f8', 'PENDIENTE': '#f9e79f', 'ABANDONADA': '#f5b7b1', 'COMPLETA/LEÍDA': '#bee3f8', 'COMPLETA/NO LEÍDA': '#e9d8fd', 'NO COMPLETA/LEÍDA': '#f9e79f', 'NO COMPLETA/NO LEÍDA': '#a3e4d7', 'LEYENDO': '#bee3f8' };
@@ -32,7 +32,7 @@ const PAL = ['#4fa8eb', '#f5a623', '#e91e63', '#50e3c2', '#9013fe', '#7ed321', '
 
 const datos = {}; KEYS.forEach(k => datos[k] = load('diario_' + k, []));
 const guardar = () => KEYS.forEach(k => localStorage.setItem('diario_' + k, JSON.stringify(datos[k])));
-let seccion = 'series', vista = 'tarjetas', F = { q: '', e: '', p: '' };
+let seccion = 'series', vista = 'tarjetas', anio = 'todos', F = { q: '', e: '', p: '' };
 
 const estrellas = r => { const n = Math.round(+r || 0); return `<span class="estrellas">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`; };
 const badge = e => e ? `<span class="badge-estado" style="background:${COLOR_EST[e] || '#e2e8f0'}">${esc(e)}</span>` : '';
@@ -51,7 +51,7 @@ function mostrarPagina(p) {
 }
 function renderVista(p) {
   p = p || (document.querySelector('.tab-btn.active') || {}).dataset?.tab || 'inicio';
-  if (SEC[p]) return mostrarSeccion(); if (p === 'estadisticas') return mostrarEstadisticas();
+  if (SEC[p]) return mostrarSeccion(); if (p === 'estadisticas') return mostrarEstadisticas(); if (p === 'favoritos') return mostrarFavoritos(); if (p === 'recap') return mostrarRecap();
   $('contenido').innerHTML = `<div class="portada-inicio"><h1>MI DIARIO</h1><p>${KEYS.map(k => `${SEC[k].icono} ${nf(datos[k].length)} ${SEC[k].titulo.toLowerCase()}`).join(' · ')}</p></div>`;
 }
 
@@ -61,8 +61,8 @@ function mostrarSeccion() {
   $('contenido').innerHTML = `
     <div class="cabecera-vista"><h2>${S.icono} ${S.titulo.toUpperCase()}</h2><div class="acciones">
       <button class="boton-volver btn-azul" onclick="formItem(null)">+ Nueva ${S.item}</button>
-      <button class="boton-volver" onclick="vista=vista==='tarjetas'?'tabla':'tarjetas';mostrarSeccion()">${vista === 'tarjetas' ? '📋 Ver tabla' : '🖼️ Ver tarjetas'}</button></div></div>
-    <div class="barra-filtros">
+      ${[['tarjetas', '🖼️ Tarjetas'], ['tabla', '📋 Registro'], ['estanteria', '📚 Estantería']].map(([v, t]) => `<button class="btn-anio ${vista === v ? 'activo' : ''}" onclick="vista='${v}';mostrarSeccion()">${t}</button>`).join('')}</div></div>
+    ${selectorAnios()}<div class="barra-filtros">
       <input type="search" placeholder="🔍 Buscar" value="${esc(F.q)}" oninput="F.q=this.value;gridSeccion()">
       <select onchange="F.e=this.value;gridSeccion()"><option value="">Estado</option>${S.estados.map(e => `<option ${F.e === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
       <select onchange="F.p=this.value;gridSeccion()"><option value="">Plataforma</option>${plats.map(e => `<option ${F.p === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
@@ -73,11 +73,12 @@ function mostrarSeccion() {
 function filtrados() {
   const q = norm(F.q);
   return datos[seccion].map((x, i) => ({ x, n: i + 1 })).filter(({ x }) =>
-    (!q || norm(Object.values(x).join(' ')).includes(q)) && (!F.e || x.estado === F.e) && (!F.p || x.plataforma === F.p));
+    (!q || norm(Object.values(x).join(' ')).includes(q)) && (!F.e || x.estado === F.e) && (!F.p || x.plataforma === F.p) && (anio === 'todos' || String(x.anio) === String(anio)));
 }
 function gridSeccion() {
   const S = SEC[seccion], L = filtrados(); $('cont').textContent = `${L.length} de ${datos[seccion].length}`;
   if (!L.length) { $('grid').innerHTML = `<p class="vacio">Nada por aquí todavía. Agrega ${S.item === 'historia' ? 'una historia' : 'una ' + S.item} o importa un CSV abajo.</p>`; return; }
+  if (vista === 'estanteria') { $('grid').innerHTML = repisas(L.map(o => o.x)); return; }
   if (vista === 'tabla') {
     const cols = S.campos.filter(c => !c.oculto);
     $('grid').innerHTML = `<div class="tabla-wrapper"><table class="tabla-registro"><thead><tr>${cols.map(c => `<th>${c.l}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(({ x }) =>
@@ -85,7 +86,7 @@ function gridSeccion() {
       <td style="white-space:nowrap"><button class="btn-tabla-accion" onclick="formItem(${x.id})">✏️</button><button class="btn-tabla-accion" onclick="borrarItem(${x.id})">🗑️</button></td></tr>`).join('')}</tbody></table></div>`;
   } else {
     $('grid').innerHTML = `<div class="lista-libros">${L.map(({ x, n }) => `<div class="tarjeta" onclick="verItem(${x.id})">${portada(x, n)}${estrellas(x.rating)}
-      <div class="titulo-card"><span>${esc(x.titulo)}</span></div><div class="sub-card">${esc(S.sub.map(k => x[k]).filter(Boolean).join(' · '))}</div>${badge(x.estado)}</div>`).join('')}</div>`;
+      <div class="titulo-card" style="border-color:${colorPlat(x.plataforma)}"><span>${esc(x.titulo)}</span></div><div class="sub-card">${esc(S.sub.map(k => x[k]).filter(Boolean).join(' · '))}</div>${badge(x.estado)}</div>`).join('')}</div>`;
   }
 }
 function verItem(id) {
@@ -204,6 +205,41 @@ function mostrarEstadisticas() {
     ${barras('Series por estado', cuenta(S, x => x.estado))}${barras('Películas por estado', cuenta(P, x => x.estado))}${barras('Wattpad por estado', cuenta(W, x => x.estado))}
     ${barras('Plataformas (series y películas)', cuenta(todos, x => x.plataforma).slice(0, 8))}${barras('Géneros de películas', cuenta(P, x => x.genero).slice(0, 8))}
     ${barras('Personas (Wattpad)', cuenta(W, x => x.persona))}${barras('Usuarios más leídos (Wattpad)', cuenta(W, x => x.usuario).slice(0, 8))}`;
+}
+
+// ============ AÑOS, ESTANTERÍA, FAVORITOS Y RECAP ============
+const LOMOS = ['#e57373', '#f06292', '#ba68c8', '#9575cd', '#7986cb', '#64b5f6', '#4fc3f7', '#4dd0e1', '#4db6ac', '#81c784', '#aed581', '#dce775', '#fff176', '#ffd54f', '#ffb74d', '#ff8a65', '#a1887f', '#90a4ae'];
+const hash = s => [...String(s)].reduce((h, c) => ((h << 5) + h + c.charCodeAt(0)) >>> 0, 5381);
+const colorPlat = p => p ? PAL[hash(p) % PAL.length] : '#3182ce';
+const hecho = x => ['VISTA', 'COMPLETA/LEÍDA', 'NO COMPLETA/LEÍDA'].includes(x.estado);
+const delAnio = a => anio === 'todos' ? a : a.filter(x => String(x.anio) === String(anio));
+function aniosDisp() { const s = new Set(); KEYS.forEach(k => datos[k].forEach(x => { if (+x.anio) s.add(+x.anio); })); return [...s].sort((a, b) => b - a); }
+function selectorAnios() {
+  const b = (v, t) => `<button class="btn-anio ${String(anio) === String(v) ? 'activo' : ''}" onclick="cambiarAnio('${v}')">${t}</button>`;
+  return `<div class="selector-anio">${b('todos', 'General')}${aniosDisp().map(a => b(a, a)).join('')}</div>`;
+}
+function cambiarAnio(v) { anio = v; renderVista(); }
+function repisas(L) {
+  const por = Math.max(5, Math.floor(((($('contenido').clientWidth) || 700) - 90) / 42)); let h = '';
+  for (let i = 0; i < L.length; i += por) h += `<div class="repisa-madera">${L.slice(i, i + por).map(x => { const c = LOMOS[hash(x.titulo + x.id) % LOMOS.length];
+    return `<div class="libro-tomo" onclick="verItem(${x.id})" title="${esc(x.titulo)}" style="background:${c};height:${135 + hash(x.titulo) % 35}px;width:35px"><span>${esc(x.titulo)}</span></div>`; }).join('')}</div>`;
+  return `<div class="estanteria-contenedor">${h}</div>`;
+}
+function mostrarFavoritos() {
+  $('contenido').innerHTML = `<h2 style="text-align:center">🏆 FAVORITOS (${anio === 'todos' ? 'General' : anio})</h2>${selectorAnios()}` + KEYS.map(k => {
+    const T = delAnio(datos[k]).filter(x => +x.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 8);
+    return `<h3 class="titulo-anio">${SEC[k].icono} ${SEC[k].titulo}</h3><div class="grilla-favoritos">${T.map(x => `<div class="tarjeta-mes-fav"><div class="nombre-mes-cursiva">${esc(x.titulo)}</div>
+      <div class="portada-slot" onclick="seccion='${k}';verItem(${x.id})">${x.portada ? `<img src="${esc(x.portada)}" alt="" onerror="this.remove()">` : `<span style="color:#2c3e50;background:${pastel(x.titulo)};width:100%;height:100%;display:flex;align-items:center;justify-content:center">${esc(x.titulo)}</span>`}</div>${estrellas(x.rating)}</div>`).join('') || '<p class="vacio">Califica algo con estrellas para verlo aquí.</p>'}</div>`;
+  }).join('');
+}
+function mostrarRecap() {
+  const circ = (t, v) => `<div class="recap-circulo-stat"><span>${t}</span><div class="recap-circulo-badge">${nf(v)}</div></div>`;
+  $('contenido').innerHTML = `<h2>📊 Recap (${anio === 'todos' ? 'General' : anio})</h2>${selectorAnios()}` + KEYS.map(k => {
+    const T = delAnio(datos[k]).filter(hecho), top = [...T].sort((a, b) => (+b.rating || 0) - (+a.rating || 0)).slice(0, 3);
+    const extra = k === 'series' ? ['Capítulos', T.reduce((t, x) => t + (+x.capitulos || 0), 0)] : k === 'peliculas' ? ['Horas', Math.round(T.reduce((t, x) => t + (+x.duracion || 0), 0) / 60)] : ['Capítulos', T.reduce((t, x) => t + (+x.capitulos || 0), 0)];
+    return `<h3 class="titulo-anio">${SEC[k].icono} ${SEC[k].titulo}: mejores</h3><div class="recap-top3-contenedor">${top.map(x => `<div class="recap-top3-card" style="cursor:pointer" onclick="seccion='${k}';verItem(${x.id})">${x.portada ? `<img src="${esc(x.portada)}" alt="" onerror="this.remove()">` : `<div class="sin-portada" style="width:100px;height:145px;margin-bottom:6px;background:${pastel(x.titulo)}">${esc(x.titulo)}</div>`}<strong>${esc(x.titulo)}</strong>${estrellas(x.rating)}</div>`).join('') || '<p class="vacio">Sin registros terminados.</p>'}</div>
+      <div class="recap-stats-centradas">${circ('Terminadas', T.length)}${circ(extra[0], extra[1])}</div>`;
+  }).join('');
 }
 
 // ============ INICIO ============
