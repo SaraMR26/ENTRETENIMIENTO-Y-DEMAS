@@ -1,0 +1,92 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Times New Roman',Georgia,serif;background:#dceefb;color:#2c3e50;display:flex;flex-direction:column}
+.encabezado{text-align:center;padding:15px;background:#bce1f7;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.encabezado h1{font-size:28px;letter-spacing:2px}.encabezado p{margin-top:4px;font-size:14px}
+.journal-wrapper{display:flex;justify-content:center;align-items:flex-start;max-width:1250px;margin:20px auto;width:100%;padding:0 10px}
+.tabs-side{display:flex;flex-direction:column;gap:6px;z-index:10}
+.tab-btn{border:none;background:var(--tab-bg,#fff);padding:14px 10px;font-family:Georgia,serif;font-size:13px;font-weight:bold;cursor:pointer;writing-mode:vertical-rl;box-shadow:0 2px 5px rgba(0,0,0,.05)}
+.tabs-left .tab-btn{border-radius:10px 0 0 10px;transform:rotate(180deg)}
+.tabs-right .tab-btn{border-radius:0 10px 10px 0}
+.tab-btn:hover{filter:brightness(.95)}.tab-btn.active{filter:brightness(.88)}
+.tabs-left .tab-btn.active{transform:rotate(180deg) translateX(4px)}.tabs-right .tab-btn.active{transform:translateX(4px)}
+.journal-body{flex:1;max-width:950px;min-height:720px;background:#e6f4fc;padding:35px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08);margin:0 5px}
+.portada-inicio{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:580px;text-align:center;background:#d1effe;background-image:repeating-linear-gradient(#4a77d4 0,#4a77d4 1px,transparent 1px,transparent 10px);background-size:100% 50px;border:1px solid #bce1f7;border-radius:8px;padding:20px}
+.portada-inicio h1{font-size:46px;letter-spacing:4px;line-height:1.1;background:rgba(223,242,253,.9);padding:10px 25px;border-radius:8px}
+.portada-inicio p{margin-top:14px;background:rgba(223,242,253,.9);padding:6px 14px;border-radius:6px}
+/* utilidades */
+.cabecera-vista{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.acciones{display:flex;gap:6px;flex-wrap:wrap}
+.boton-volver{border:none;background:#b5e3fd;padding:6px 12px;border-radius:6px;cursor:pointer;margin-bottom:15px;font-family:Georgia,serif}
+.acciones .boton-volver,.cabecera-vista .boton-volver{margin:0}
+.btn-azul{background:#5b9bd5!important;color:#fff}.btn-verde{background:#48bb78!important;color:#fff}.btn-rojo{background:#f87171!important;color:#fff}.btn-amarillo{background:#fef08a!important}
+.barra-filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.barra-filtros input,.barra-filtros select{padding:8px 10px;border:1px solid #bce1f7;border-radius:6px;font-family:inherit;font-size:13px;background:#fff}
+.barra-filtros input{flex:1;min-width:200px}
+.contador,.vacio{color:#666;font-size:13px}.vacio{text-align:center;margin:40px 0;grid-column:1/-1}
+.estrellas{color:#f39c12;font-size:18px;margin:4px 0}
+/* tarjetas */
+.lista-libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px;margin-top:20px;align-items:stretch}
+.tarjeta{padding:5px;cursor:pointer;text-align:center;transition:transform .2s;display:flex;flex-direction:column;align-items:center}
+.tarjeta:hover{transform:translateY(-4px)}
+.contenedor-portada{position:relative;width:130px;height:190px;margin-bottom:8px}
+.contenedor-portada img,.sin-portada{width:100%;height:100%;object-fit:cover;border-radius:4px;box-shadow:2px 3px 8px rgba(0,0,0,.15)}
+.sin-portada{display:flex;align-items:center;justify-content:center;padding:8px;font-weight:bold;font-size:13px;color:#2c3e50}
+.badge-numero{position:absolute;top:-8px;left:-8px;width:36px;height:36px;background:#72d9fd;font-weight:bold;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:1px 2px 4px rgba(0,0,0,.2);z-index:5}
+.titulo-card{width:100%;font-weight:bold;font-size:14px;border-bottom:3px solid #3182ce;height:2.6em;display:flex;align-items:flex-end;justify-content:center;line-height:1.25;overflow:hidden}
+.sub-card{font-size:12px;color:#555;min-height:2.4em;margin-top:3px}
+.badge-estado{display:inline-block;padding:3px 8px;border-radius:6px;font-weight:bold;font-size:10px;color:#2c3e50}
+/* detalle */
+.resena-contenido{display:flex;gap:25px;align-items:flex-start}
+.columna-izquierda-resena{width:220px;display:flex;flex-direction:column;align-items:center}
+.columna-derecha-resena{flex:1;background-image:repeating-linear-gradient(transparent,transparent 27px,#708090 28px);line-height:28px;font-size:14px;padding:0 5px}
+.metadatos-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #333;padding-bottom:4px;margin-bottom:6px;font-weight:bold;font-size:13px;background:#e6f4fc}
+.metadatos-row span{font-weight:normal;text-align:right;word-break:break-word}
+.texto-notas{white-space:pre-wrap;margin-top:12px}
+/* tabla */
+.tabla-wrapper{overflow-x:auto}
+.tabla-registro{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);font-size:12px;margin-bottom:20px}
+.tabla-registro th{background:#5b9bd5;color:#fff;padding:10px 8px;white-space:nowrap}
+.tabla-registro td{padding:9px 8px;border-bottom:1px solid #e2e8f0;text-align:center}
+.tabla-registro td:first-child{text-align:left;font-weight:bold;cursor:pointer}
+.btn-tabla-accion{border:none;background:transparent;cursor:pointer;font-size:14px;padding:2px 5px;border-radius:4px}
+/* csv */
+.caja-csv{background:#fff;border:1px solid #bce1f7;border-radius:10px;padding:12px 15px;margin-top:24px}
+.caja-csv summary{font-weight:bold;cursor:pointer}
+.caja-csv textarea{width:100%;min-height:130px;margin:10px 0 6px;padding:8px;border:1px solid #ccc;border-radius:6px;font:12px ui-monospace,Menlo,monospace}
+/* formularios */
+.formulario{background:#fff;padding:20px;border-radius:10px;max-width:520px;margin:15px auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.formulario label{font-weight:bold;font-size:13px}
+.formulario input,.formulario select,.formulario textarea{padding:8px;border:1px solid #ccc;border-radius:6px;font-family:inherit}
+.formulario button[type=submit]{background:#5b9bd5;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:bold;cursor:pointer}
+/* estadísticas */
+.panel-destacados-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.card-destacado{background:#d1effe;border:1px solid #bce1f7;border-radius:10px;padding:12px;text-align:center}
+.card-destacado span{font-size:11px;font-weight:bold;color:#555;text-transform:uppercase}
+.card-destacado strong{display:block;font-size:15px;margin-top:4px}
+.grafica-contenedor{background:#fff;border:1px solid #bce1f7;border-radius:10px;padding:15px;margin-bottom:20px}
+.grafica-contenedor h4{font-size:13px;text-transform:uppercase;margin-bottom:12px;text-align:center}
+.grafica-barras{display:flex;flex-direction:column;gap:8px}
+.grafica-fila{display:flex;align-items:center;gap:10px;font-size:12px}
+.grafica-label{width:120px;font-weight:bold;text-align:right}
+.grafica-bar-bg{flex:1;height:16px;background:#e2e8f0;border-radius:8px;overflow:hidden}
+.grafica-bar-fill{height:100%;border-radius:8px;min-width:2px}
+.grafica-val{min-width:35px;font-weight:bold}
+.titulo-sec{font-family:'Caveat',cursive;font-size:28px;margin:14px 0 6px}
+/* móvil */
+#nav-movil{display:none}
+@media (max-width:850px){
+ body{padding-bottom:78px;overflow-x:hidden}
+ .tabs-side{display:none!important}
+ #nav-movil{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:100;background:#fff;border-top:1px solid #bce1f7;overflow-x:auto;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ #nav-movil .tab-btn{writing-mode:horizontal-tb!important;transform:none!important;flex:0 0 auto;min-width:72px;display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:6px 8px!important;border-radius:12px!important;font-size:20px}
+ #nav-movil .tab-btn span{font-size:10px}
+ #nav-movil .tab-btn.active{outline:2px solid #5b9bd5;filter:none}
+ .journal-wrapper{padding:0 6px;margin:6px auto}.journal-body{padding:14px 10px}
+ .encabezado h1{font-size:20px}.portada-inicio{min-height:380px}.portada-inicio h1{font-size:30px}
+ .lista-libros{grid-template-columns:repeat(2,1fr);gap:16px 8px}.contenedor-portada{width:112px;height:164px}
+ .resena-contenido{flex-direction:column;align-items:center}.columna-izquierda-resena{width:100%}
+ .panel-destacados-grid{grid-template-columns:repeat(2,1fr)}
+ .barra-filtros input{min-width:100%;font-size:16px}.barra-filtros select{flex:1;min-width:0}
+ .formulario input,.formulario select,.formulario textarea{font-size:16px}
+ .tabla-registro{min-width:640px}.grafica-label{width:80px;font-size:11px}
+}
