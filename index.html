@@ -1,26 +1,45 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diario de Series, Películas y Wattpad</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Diario de Series, Películas y Wattpad</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
-<header class="encabezado"><h1>MI DIARIO DE PANTALLA Y LECTURA</h1><p>Series · Películas · Wattpad</p></header>
-<div class="journal-wrapper">
-  <div class="tabs-side tabs-left">
-    <button class="tab-btn" data-tab="inicio" style="--tab-bg:#ffffff" onclick="mostrarPagina('inicio')">🏠 <span>Inicio</span></button>
-    <button class="tab-btn" data-tab="series" style="--tab-bg:#F9C5E8" onclick="mostrarPagina('series')">📺 <span>Series</span></button>
-    <button class="tab-btn" data-tab="peliculas" style="--tab-bg:#C5E3F9" onclick="mostrarPagina('peliculas')">🎬 <span>Películas</span></button>
-    <button class="tab-btn" data-tab="wattpad" style="--tab-bg:#FDF1A0" onclick="mostrarPagina('wattpad')">📖 <span>Wattpad</span></button>
-  </div>
-  <main class="journal-body" id="contenido"></main>
-  <div class="tabs-side tabs-right">
-    <button class="tab-btn" data-tab="estadisticas" style="--tab-bg:#D4F5C9" onclick="mostrarPagina('estadisticas')">📈 <span>Estadísticas</span></button>
-  </div>
-</div>
-<script src="script.js"></script>
+    <!-- ENCABEZADO SUPERIOR -->
+    <header class="encabezado">
+        <h1>MI DIARIO</h1>
+        <p>Series, películas y Wattpad</p>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL PLANNER -->
+    <div class="journal-wrapper">
+
+        <!-- MENÚ DE PESTAÑAS IZQUIERDO -->
+        <aside class="tabs-side tabs-left">
+            <button onclick="mostrarPagina('inicio')" class="tab-btn active" data-tab="inicio" style="--tab-bg: #D8B4F8;">🏠 <span>Inicio</span></button>
+            <button onclick="mostrarPagina('series')" class="tab-btn" data-tab="series" style="--tab-bg: #FFD1DC;">📺 <span>Series</span></button>
+            <button onclick="mostrarPagina('peliculas')" class="tab-btn" data-tab="peliculas" style="--tab-bg: #E2F0CB;">🎬 <span>Películas</span></button>
+            <button onclick="mostrarPagina('wattpad')" class="tab-btn" data-tab="wattpad" style="--tab-bg: #FFFFBA;">📖 <span>Wattpad</span></button>
+        </aside>
+
+        <!-- HOJA CENTRAL DEL CUADERNO -->
+        <main id="contenido" class="journal-body">
+            <!-- Carga dinámica con JavaScript -->
+        </main>
+
+        <!-- MENÚ LATERAL DERECHO -->
+        <aside class="tabs-side tabs-right">
+            <button onclick="mostrarPagina('favoritos')" class="tab-btn" data-tab="favoritos" style="--tab-bg: #FFB7B2;">💚 <span>Favoritos</span></button>
+            <button onclick="mostrarPagina('recap')" class="tab-btn" data-tab="recap" style="--tab-bg: #FFDFBA;">📊 <span>Recap</span></button>
+            <button onclick="mostrarPagina('estadisticas')" class="tab-btn" data-tab="estadisticas" style="--tab-bg: #B2EBF2;">📈 <span>Estadísticas</span></button>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
